@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f7f9ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="My Cards">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>My Cards & Expenses</title>
+<style>
+:root{--blue:#075ce5;--navy:#09264b;--yellow:#ffd21f;--pale:#eaf1ff;--line:#dce4f1;--muted:#78849a;--green:#15965d;--red:#ed424b}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#12213b;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:520px;min-height:100svh;margin:auto;background:#fff;position:relative;padding-bottom:100px;overflow:hidden}
+header{padding:calc(env(safe-area-inset-top) + 15px) 20px 15px;display:flex;align-items:center;justify-content:space-between;background:#fff;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:44px;height:44px;border-radius:14px;background:#eaf1ff;display:grid;place-items:center;color:var(--blue);font-size:25px}.brand h1{font-size:25px;letter-spacing:-.7px;margin:0;color:var(--navy)}
+.header-action{border:0;border-radius:50%;height:44px;width:44px;background:var(--blue);color:#fff;font-size:27px;box-shadow:0 5px 14px #075ce52c}
+main{padding:5px 17px 25px}.page{display:none}.page.active{display:block}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 12px}.section-title h2{font-size:17px;margin:0;color:var(--navy)}
+.muted{color:var(--muted);font-size:12px}
+.cards-list{display:flex;flex-direction:column;gap:10px}
+.card-tile{height:132px;border:0;border-radius:18px;overflow:hidden;position:relative;text-align:left;padding:0;background:linear-gradient(135deg,#164eaa,#0b2852);color:white;box-shadow:0 7px 16px #142d511b;width:100%}
+.card-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.card-tile .tile-overlay{position:absolute;inset:0;padding:16px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,#0005,transparent 80%)}
+.tile-name{font-size:20px;font-weight:800;text-shadow:0 1px 4px #0005}.tile-type{font-size:11px;opacity:.9;text-transform:uppercase;letter-spacing:1px}.tile-last{font-size:12px;opacity:.9}
+.card-fallback{height:100%;padding:17px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#245ce8,#092b62)}
+.card-fallback .tile-name{font-size:22px}.card-fallback .tile-last{letter-spacing:2px}
+.add-tile{height:74px;border:1.5px dashed #b8c9e7;border-radius:17px;background:#fbfcff;color:var(--blue);font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px}
+.empty{padding:30px 18px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;border:1px dashed var(--line);border-radius:17px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}.metric{padding:14px;border:1px solid var(--line);border-radius:16px}.metric label{font-size:10px;color:var(--muted);font-weight:750;display:block;margin-bottom:7px}.metric strong{font-size:20px;color:var(--navy)}
+.back{border:0;background:none;color:var(--blue);font-weight:750;padding:8px 0;font-size:14px}
+.detail-hero{height:160px;border-radius:19px;overflow:hidden;background:linear-gradient(135deg,#555,#aaa);margin:8px 0 13px;position:relative}
+.detail-hero img{width:100%;height:100%;object-fit:cover}.detail-hero .hero-fallback{height:100%;display:flex;align-items:center;justify-content:center;color:white;font-size:27px;font-weight:800;background:linear-gradient(135deg,#245ce8,#092b62)}
+.detail-hero .hero-caption{position:absolute;left:15px;bottom:12px;color:white;font-weight:800;text-shadow:0 1px 5px #0008}
+.details-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.detail-cell{background:#edf3ff;border-radius:12px;padding:11px 12px}.detail-cell label{display:block;font-size:10px;color:#64738e;font-weight:700;margin-bottom:5px}.detail-cell strong{font-size:15px;color:var(--navy)}
+.status{display:inline-block;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:850;letter-spacing:.3px}.paid{background:#dff6eb;color:#087747}.unpaid{background:#ffe5e5;color:#cf3038}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;margin-top:10px}
+table{width:100%;border-collapse:collapse;min-width:410px;font-size:11px}th{background:#e8f0ff;color:#17335d;text-align:left;font-weight:800;padding:10px 8px}td{padding:10px 8px;border-top:1px solid var(--line);white-space:nowrap}td:last-child,th:last-child{text-align:center}
+.primary{border:0;background:var(--blue);color:#fff;border-radius:12px;padding:12px 15px;font-weight:750}.outline{border:1px solid #b9cdf4;background:#fff;color:var(--blue);border-radius:12px;padding:11px 14px;font-weight:750}
+.full{width:100%;margin-top:12px}.row-actions{display:flex;gap:8px;margin-top:12px}.row-actions button{flex:1}
+.month-select{width:100%;padding:13px 14px;border:0;border-radius:15px;background:#eaf1ff;color:#15345e;font-weight:750;margin:4px 0 13px}
+.exp-table{border-radius:15px;overflow:hidden;box-shadow:0 5px 14px #1b2e5010;border:1px solid var(--line)}.exp-table table{min-width:0;font-size:12px}.exp-table th{background:#0752c5;color:#fff;font-size:12px;padding:13px 9px}.exp-table td{padding:13px 9px}.exp-table td:nth-child(2){text-align:right;font-weight:750}.exp-table td:last-child{text-align:right}
+.item-cell{display:flex;align-items:center;gap:8px}.cat-icon{width:30px;height:30px;border-radius:10px;background:#edf2ff;display:grid;place-items:center}
+.total-bar{display:flex;justify-content:space-between;align-items:center;background:#e8f0ff;border-radius:15px;padding:16px;margin-top:14px;font-weight:800;color:var(--navy)}.total-bar strong{font-size:21px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);height:calc(78px + env(safe-area-inset-bottom));padding:9px 25px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid var(--line);z-index:5}
+.tab{border:0;background:none;color:#7c8799;min-width:120px;border-radius:17px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:800}.tab .ico{font-size:21px}.tab.active{background:#eaf1ff;color:var(--blue)}
+.modal-bg{display:none;position:fixed;inset:0;background:#07162c77;z-index:10;align-items:flex-end;justify-content:center}.modal-bg.show{display:flex}.modal{width:min(520px,100%);max-height:92svh;overflow:auto;background:white;border-radius:23px 23px 0 0;padding:21px 20px calc(24px + env(safe-area-inset-bottom))}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.modal-head h3{margin:0;font-size:19px;color:var(--navy)}.close{border:0;border-radius:50%;width:32px;height:32px;background:#eef2f8;font-size:20px}
+.field{display:block;margin:11px 0}.field span{display:block;font-size:11px;font-weight:750;color:#64718a;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #dce4f0;border-radius:11px;padding:12px;background:#fff;color:#17233b;outline:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.preview{height:95px;border:1px dashed #b9c9e4;border-radius:13px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:12px}.preview img{width:100%;height:100%;object-fit:cover}
+.modal-buttons{display:flex;gap:9px;margin-top:16px}.modal-buttons button{flex:1;padding:13px}
+.delete{border:0;background:none;color:var(--red);font-size:12px;font-weight:750;margin-top:14px}
+.hint{font-size:10px;color:#8994a7;line-height:1.5;margin-top:12px}
+@media(min-width:520px){body{padding:20px 0}.app{border-radius:26px;min-height:calc(100svh - 40px)}nav{bottom:20px;border-radius:0 0 26px 26px}}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="logo">▣</div><h1 id="heading">My Cards</h1></div><button class="header-action" id="addBtn" aria-label="Add">＋</button></header>
+<main>
+<section class="page active" id="walletPage">
+<div class="section-title"><h2>Your wallet</h2><span class="muted" id="cardCount">0 cards</span></div>
+<div class="cards-list" id="cardsList"></div>
+<div class="summary"><div class="metric"><label>TOTAL CARDS</label><strong id="totalCards">0</strong></div><div class="metric"><label>UNPAID AMOUNTS</label><strong id="unpaidTotal">£0.00</strong></div></div>
+</section>
+<section class="page" id="detailPage">
+<button class="back" id="backWallet">‹ &nbsp; My Cards</button>
+<div class="detail-hero" id="detailHero"></div>
+<div class="section-title"><h2 id="detailName">Card Details</h2><button class="outline" id="editCardBtn">Edit</button></div>
+<div class="details-grid" id="detailsGrid"></div>
+<div class="section-title" style="margin-top:20px"><h2>Payment Records</h2><button class="small muted" id="recordCount">0 records</button></div>
+<div class="table-wrap"><table><thead><tr><th>Remaining Balance</th><th>Due Date</th><th>Due Amount</th><th>Status</th></tr></thead><tbody id="paymentRows"></tbody></table></div>
+<button class="outline full" id="addPayment">＋ Add Payment Record</button>
+</section>
+<section class="page" id="expensesPage">
+<div class="section-title"><h2>Monthly expenses</h2><span class="muted" id="expenseCount">0 items</span></div>
+<select class="month-select" id="monthFilter"></select>
+<div class="exp-table"><table><thead><tr><th>Item</th><th>Amount</th><th>Status</th></tr></thead><tbody id="expenseRows"></tbody></table></div>
+<div class="total-bar"><span>Total Expenses</span><strong id="expenseTotal">£0.00</strong></div>
+</section>
+</main>
+<nav><button class="tab active" data-tab="wallet"><span class="ico">▣</span>My Cards</button><button class="tab" data-tab="expenses"><span class="ico">▥</span>Expenses</button></nav>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Add card</h3><button class="close" id="closeModal">×</button></div><form id="form"></form></div></div>
+<script>
+const DB='my-cards-expenses-v2';
+let state=load(),tab='wallet',selected=null;
+function load(){try{return JSON.parse(localStorage.getItem(DB))||{cards:[],expenses:[]}}catch(e){return{cards:[],expenses:[]}}}
+function save(){try{localStorage.setItem(DB,JSON.stringify(state))}catch(e){alert('Device storage is full. Try using a smaller card photo.')}render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function gbp(n){return new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(Number(n)||0)}
+function date(s){if(!s)return 'Not set';return new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function status(s){return `<span class="status ${s?'paid':'unpaid'}">${s?'PAID':'UNPAID'}</span>`}
+function icon(c){return ({Food:'🛒',Groceries:'🛒','Dining Out':'🍴',Transport:'🚌',Shopping:'🛍️',Bills:'🧾',Travel:'✈️',Health:'＋',Fuel:'⛽',Utilities:'🏠',Other:'•'})[c]||'•'}
+function setTab(t){tab=t;document.getElementById('walletPage').classList.toggle('active',t==='wallet');document.getElementById('expensesPage').classList.toggle('active',t==='expenses');document.getElementById('detailPage').classList.remove('active');document.getElementById('heading').textContent=t==='wallet'?'My Cards':'Expenses';document.getElementById('addBtn').style.display='block';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function showDetail(cardId){selected=cardId;tab='detail';document.getElementById('walletPage').classList.remove('active');document.getElementById('expensesPage').classList.remove('active');document.getElementById('detailPage').classList.add('active');document.getElementById('heading').textContent='Card Details';document.getElementById('addBtn').style.display='none';document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));renderDetail()}
+function render(){renderWallet();renderExpenses();if(tab==='detail')renderDetail()}
+function renderWallet(){let el=document.getElementById('cardsList');document.getElementById('cardCount').textContent=state.cards.length+' cards';document.getElementById('totalCards').textContent=state.cards.length;let unpaid=state.cards.reduce((sum,c)=>sum+(c.payments||[]).filter(p=>!p.paid).reduce((a,p)=>a+(+p.amount||0),0),0);document.getElementById('unpaidTotal').textContent=gbp(unpaid);
+if(!state.cards.length){el.innerHTML='<div class="empty">Your wallet is empty.<br>Tap + to upload your first card.</div>'}else{el.innerHTML=state.cards.map(c=>`<button class="card-tile" data-id="${c.id}">${c.image?`<img src="${c.image}" alt="">`:`<div class="card-fallback"><span class="tile-type">${esc(c.type||'CARD')}</span><span class="tile-name">${esc(c.name)}</span><span class="tile-last">${esc(c.lastFour||'Tap to view details')}</span></div>`}<span class="tile-overlay"><span class="tile-name">${esc(c.name)}</span><span class="tile-last">${esc(c.type||'Card')} · Tap to view details</span></span></button>`).join('')}
+el.querySelectorAll('.card-tile').forEach(b=>b.onclick=()=>showDetail(b.dataset.id));
+let add=document.createElement('button');add.className='add-tile';add.innerHTML='<span style="font-size:23px">＋</span> Add another card';add.onclick=()=>openCard();el.appendChild(add)}
+function renderDetail(){let c=state.cards.find(x=>x.id===selected);if(!c){setTab('wallet');return}
+document.getElementById('detailName').textContent=c.name+' · Card Details';
+document.getElementById('detailHero').innerHTML=c.image?`<img src="${c.image}" alt="${esc(c.name)}"><div class="hero-caption">${esc(c.name)}</div>`:`<div class="hero-fallback">${esc(c.name)}</div>`;
+let latest=(c.payments||[]).slice().sort((a,b)=>(b.dueDate||'').localeCompare(a.dueDate||''))[0];
+document.getElementById('detailsGrid').innerHTML=`<div class="detail-cell"><label>Due Date</label><strong>${date(latest?.dueDate||c.dueDate)}</strong></div><div class="detail-cell"><label>Due Amount</label><strong>${gbp(latest?.amount??c.dueAmount)}</strong></div><div class="detail-cell"><label>Remaining Balance</label><strong>${gbp(latest?.balance??c.balance)}</strong></div><div class="detail-cell"><label>Payment Status</label>${status(latest?latest.paid:!!c.paid)}</div>`;
+let ps=(c.payments||[]).slice().sort((a,b)=>(b.dueDate||'').localeCompare(a.dueDate||''));document.getElementById('recordCount').textContent=ps.length+' records';document.getElementById('paymentRows').innerHTML=ps.length?ps.map(p=>`<tr data-id="${p.id}"><td>${gbp(p.balance)}</td><td>${date(p.dueDate)}</td><td>${gbp(p.amount)}</td><td>${status(p.paid)}</td></tr>`).join(''):'<tr><td colspan="4" style="text-align:center;color:#8793a7">No payment records yet</td></tr>';
+document.querySelectorAll('#paymentRows tr[data-id]').forEach(tr=>tr.onclick=()=>openPayment(tr.dataset.id))}
+function renderExpenses(){let filter=document.getElementById('monthFilter');let months=[];let now=new Date();for(let i=0;i<24;i++){let d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}let current=filter.value||months[0];filter.innerHTML=months.map(m=>{let [y,mo]=m.split('-');let label=new Date(+y,+mo-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});return `<option value="${m}">${label}</option>`}).join('');filter.value=current;let rows=state.expenses.filter(e=>(e.date||'').slice(0,7)===filter.value);document.getElementById('expenseCount').textContent=rows.length+' items';document.getElementById('expenseRows').innerHTML=rows.length?rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(e=>`<tr data-id="${e.id}"><td><div class="item-cell"><span class="cat-icon">${icon(e.category)}</span>${esc(e.title)}</div></td><td>${gbp(e.amount)}</td><td>${status(e.paid)}</td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center;color:#8793a7;padding:25px">No expenses for this month</td></tr>';document.getElementById('expenseTotal').textContent=gbp(rows.reduce((s,e)=>s+(+e.amount||0),0));document.querySelectorAll('#expenseRows tr[data-id]').forEach(tr=>tr.onclick=()=>openExpense(tr.dataset.id))}
+document.getElementById('monthFilter').onchange=renderExpenses;
+function modal(title,content){document.getElementById('modalTitle').textContent=title;document.getElementById('form').innerHTML=content;document.getElementById('modalBg').classList.add('show')}
+function close(){document.getElementById('modalBg').classList.remove('show')}
+document.getElementById('closeModal').onclick=close;document.getElementById('modalBg').onclick=e=>{if(e.target.id==='modalBg')close()};
+document.getElementById('addBtn').onclick=()=>tab==='expenses'?openExpense():openCard();
+document.getElementById('backWallet').onclick=()=>setTab('wallet');
+document.getElementById('editCardBtn').onclick=()=>openCard(selected);
+document.getElementById('addPayment').onclick=()=>openPayment();
+function readImage(file,cb){if(!file){cb('');return}if(file.size>3*1024*1024){alert('Please choose an image smaller than 3 MB.');return}let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{let canvas=document.createElement('canvas'),max=1000,scale=Math.min(1,max/Math.max(im.width,im.height));canvas.width=im.width*scale;canvas.height=im.height*scale;canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);cb(canvas.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(file)}
+function openCard(cardId=null){let old=cardId?state.cards.find(c=>c.id===cardId):null;let image=old?.image||'';modal(old?'Edit card':'Add card',`
+<label class="field"><span>Card name / bank</span><input name="name" required value="${esc(old?.name||'')}" placeholder="e.g. HSBC UK"></label>
+<div class="grid2"><label class="field"><span>Card type</span><select name="type"><option ${old?.type==='Credit'?'selected':''}>Credit</option><option ${old?.type==='Debit'?'selected':''}>Debit</option><option>Prepaid</option><option>Loyalty</option><option>Virtual</option></select></label><label class="field"><span>Last four digits (optional)</span><input name="lastFour" maxlength="4" value="${esc(old?.lastFour||'')}" placeholder="1234"></label></div>
+<label class="field"><span>Card image (photo or screenshot)</span><input type="file" id="cardPhoto" accept="image/*" capture="environment"></label><div class="preview" id="imagePreview">${image?`<img src="${image}">`:'Card image preview'}</div>
+<p class="hint">Use a picture with the card number, expiry date and security code hidden. Images are stored on this device.</p>
+<div class="modal-buttons"><button class="primary" type="submit">Save card</button><button class="outline" type="button" id="cancel">Cancel</button></div>${old?'<button type="button" class="delete" id="deleteCard">Delete card and its records</button>':''}`);
+document.getElementById('cancel').onclick=close;document.getElementById('cardPhoto').onchange=e=>readImage(e.target.files[0],v=>{image=v;document.getElementById('imagePreview').innerHTML=v?`<img src="${v}">`:'Card image preview'});
+if(old)document.getElementById('deleteCard').onclick=()=>{if(confirm('Delete this card and its payment records?')){state.cards=state.cards.filter(c=>c.id!==cardId);save();close();setTab('wallet')}};
+document.getElementById('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),c={id:old?.id||id(),name:f.get('name'),type:f.get('type'),lastFour:f.get('lastFour'),image,payments:old?.payments||[],balance:old?.balance||0,dueAmount:old?.dueAmount||0,dueDate:old?.dueDate||'',paid:old?.paid||false};if(old)state.cards=state.cards.map(x=>x.id===cardId?c:x);else state.cards.push(c);save();close();if(old)renderDetail()};
+}
+function openPayment(paymentId=null){let c=state.cards.find(x=>x.id===selected);if(!c)return;let old=paymentId?(c.payments||[]).find(p=>p.id===paymentId):null;modal(old?'Edit payment record':'Add payment record',`
+<div class="grid2"><label class="field"><span>Remaining balance (£)</span><input name="balance" type="number" min="0" step=".01" value="${old?.balance??''}" placeholder="0.00"></label><label class="field"><span>Due amount (£)</span><input name="amount" type="number" min="0" step=".01" required value="${old?.amount??''}" placeholder="0.00"></label></div>
+<label class="field"><span>Due date</span><input name="dueDate" type="date" required value="${old?.dueDate||''}"></label>
+<label class="field"><span>Status</span><select name="paid"><option value="false" ${!old?.paid?'selected':''}>Unpaid</option><option value="true" ${old?.paid?'selected':''}>Paid</option></select></label>
+<div class="modal-buttons"><button class="primary" type="submit">Save record</button><button class="outline" type="button" id="cancel">Cancel</button></div>${old?'<button class="delete" type="button" id="deleteRecord">Delete payment record</button>':''}`);
+document.getElementById('cancel').onclick=close;if(old)document.getElementById('deleteRecord').onclick=()=>{if(confirm('Delete this payment record?')){c.payments=c.payments.filter(p=>p.id!==paymentId);save();close()}};
+document.getElementById('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),p={id:old?.id||id(),balance:+f.get('balance'),amount:+f.get('amount'),dueDate:f.get('dueDate'),paid:f.get('paid')==='true'};c.payments=c.payments||[];if(old)c.payments=c.payments.map(x=>x.id===paymentId?p:x);else c.payments.push(p);save();close()}}
+function openExpense(expenseId=null){let old=expenseId?state.expenses.find(e=>e.id===expenseId):null;modal(old?'Edit expense':'Add expense',`
+<label class="field"><span>Item / description</span><input name="title" required value="${esc(old?.title||'')}" placeholder="e.g. Groceries"></label>
+<div class="grid2"><label class="field"><span>Amount (£)</span><input name="amount" type="number" min=".01" step=".01" required value="${old?.amount??''}" placeholder="0.00"></label><label class="field"><span>Date</span><input name="date" type="date" required value="${old?.date||new Date().toISOString().slice(0,10)}"></label></div>
+<div class="grid2"><label class="field"><span>Category</span><select name="category">${['Food','Dining Out','Fuel','Transport','Shopping','Bills','Utilities','Travel','Health','Other'].map(x=>`<option ${old?.category===x?'selected':''}>${x}</option>`).join('')}</select></label><label class="field"><span>Status</span><select name="paid"><option value="false" ${!old?.paid?'selected':''}>Unpaid</option><option value="true" ${old?.paid?'selected':''}>Paid</option></select></label></div>
+<div class="modal-buttons"><button class="primary" type="submit">Save expense</button><button class="outline" type="button" id="cancel">Cancel</button></div>${old?'<button class="delete" type="button" id="deleteExpense">Delete expense</button>':''}`);
+document.getElementById('cancel').onclick=close;if(old)document.getElementById('deleteExpense').onclick=()=>{if(confirm('Delete this expense?')){state.expenses=state.expenses.filter(x=>x.id!==expenseId);save();close()}};
+document.getElementById('form').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),item={id:old?.id||id(),title:f.get('title'),amount:+f.get('amount'),date:f.get('date'),category:f.get('category'),paid:f.get('paid')==='true'};if(old)state.expenses=state.expenses.map(x=>x.id===expenseId?item:x);else state.expenses.push(item);save();close()}}
+render();
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
